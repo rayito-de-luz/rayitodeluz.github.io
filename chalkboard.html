@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Interactive Whiteboard — Plittle ones in action</title>
+    <style>
+        :root {
+            --bg-pizarra: #e6e6e6; /* Gris claro de fondo de la pizarra */
+            --color-marco: #8d6e63; /* Color marrón del marco */
+            --text: #4a3b4f;
+        }
+        body {
+            font-family: "Comic Sans MS", Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fce4ec, #e3f2fd); /* Mismo fondo degradado */
+            padding: 20px;
+        }
+        h1 { color: var(--text); margin-bottom: 20px; }
+
+        .whiteboard-container {
+            border: 15px solid var(--color-marco);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            background-color: white;
+            padding: 10px;
+        }
+        #whiteboard {
+            display: block;
+            background-color: var(--bg-pizarra);
+            cursor: crosshair;
+            touch-action: none; /* Importante para dispositivos táctiles */
+        }
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .controls button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        #clear-btn { background: #ff7043; color: white; }
+        #clear-btn:hover { background: #e64a19; }
+        #back-btn { background: #64b5f6; color: white; }
+        #back-btn:hover { background: #42a5f5; }
+        
+        .color-picker {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+        /* Color por defecto del lápiz */
+        #color-input {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border: none;
+            background: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🖍️ Listen to the song and draw on the board whatever comes to mind!!</h1>
+    
+    <div class="whiteboard-container">
+        <canvas id="whiteboard"></canvas>
+    </div>
+
+    <div class="controls">
+        <label for="color-input">Color:</label>
+        <input type="color" id="color-input" value="#000000">
+
+        <label for="size-input">Thickness:</label>
+        <input type="range" id="size-input" min="2" max="20" value="5">
+        
+        <button id="clear-btn">Clean</button>
+        <button id="back-btn" onclick="window.location.href='actividades.html'">Back</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('whiteboard');
+        const ctx = canvas.getContext('2d');
+        const clearBtn = document.getElementById('clear-btn');
+        const colorInput = document.getElementById('color-input');
+        const sizeInput = document.getElementById('size-input');
+
+        // Ajustar el tamaño del canvas al cargar (se ajusta a una proporción de pizarra)
+        function resizeCanvas() {
+            // Tamaño fijo para simular una pizarra en la mayoría de pantallas
+            const width = Math.min(window.innerWidth * 0.9, 800);
+            const height = width * 0.75; // Proporción 4:3
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        window.addEventListener('load', resizeCanvas);
+        window.addEventListener('resize', resizeCanvas);
+
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        // Configuración inicial del contexto
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = sizeInput.value;
+        ctx.strokeStyle = colorInput.value;
+
+        // --- Funciones de Dibujo ---
+
+        function draw(e) {
+            if (!isDrawing) return;
+
+            // Obtener coordenadas correctas para mouse o touch
+            let clientX, clientY;
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+
+            // Convertir coordenadas de la ventana a coordenadas del canvas
+            const rect = canvas.getBoundingClientRect();
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+
+            [lastX, lastY] = [x, y];
+        }
+
+        // --- Event Listeners para Mouse y Touch ---
+
+        // Iniciar el dibujo (Mouse Down o Touch Start)
+        function startDrawing(e) {
+            isDrawing = true;
+            let clientX, clientY;
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            
+            const rect = canvas.getBoundingClientRect();
+            [lastX, lastY] = [clientX - rect.left, clientY - rect.top];
+        }
+
+        // Detener el dibujo (Mouse Up/Leave o Touch End)
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+
+        canvas.addEventListener('touchstart', startDrawing);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', stopDrawing);
+
+        // Prevenir el desplazamiento de la página en dispositivos táctiles mientras se dibuja
+        canvas.addEventListener('touchmove', (e) => {
+            if (isDrawing) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+
+        // --- Controles ---
+
+        clearBtn.addEventListener('click', () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+
+        colorInput.addEventListener('input', (e) => {
+            ctx.strokeStyle = e.target.value;
+        });
+
+        sizeInput.addEventListener('input', (e) => {
+            ctx.lineWidth = e.target.value;
+        });
+    </script>
+ <audio controls>
+  <source src="Sonidos/SHAPE.mp3" type="audio/mpeg">
+  Tu navegador no soporta el elemento de audio.
+</audio>
+</body>
+</html>

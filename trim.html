@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Rompecabezas de Formas — Pequeños en Acción</title>
+    <style>
+        :root {
+            --bg1: #fce4ec; --bg2: #e3f2fd; 
+            --text: #4a3b4f;
+            --container-bg: #fff8e1; /* Amarillo claro */
+            --shadow: rgba(0, 0, 0, 0.2);
+            --success: #4caf50;
+            --error: #f44336;
+        }
+        body {
+            font-family: "Comic Sans MS", Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg1), var(--bg2));
+            padding: 20px;
+        }
+        h1 { color: var(--text); margin-bottom: 20px; text-align: center; }
+
+        .game-area {
+            background-color: var(--container-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 25px var(--shadow);
+            padding: 25px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+        }
+
+        /* --- Área de Destino (Sombras) --- */
+        .puzzle-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+        }
+        .shape-slot {
+            width: 100px;
+            height: 100px;
+            border: 4px dashed #ccc;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: border-color 0.3s;
+        }
+        .shape-slot.drag-over {
+            border-color: #ffeb3b;
+            background-color: rgba(255, 235, 59, 0.2);
+        }
+        /* Sombras para guiar: */
+        #slot-circle { border-radius: 50%; }
+        #slot-triangle { clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+
+        /* --- Items Arrastrables (Piezas) --- */
+        .pieces-container {
+            display: flex;
+            justify-content: space-around;
+            padding-top: 20px;
+        }
+        .piece {
+            width: 100px;
+            height: 100px;
+            cursor: grab;
+            transition: transform 0.1s;
+            position: relative;
+        }
+        .piece:active { cursor: grabbing; }
+        .piece.dragging { opacity: 0.4; }
+
+        /* Estilos de las formas */
+        .shape-box {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: #64b5f6; /* Azul base */
+            border-radius: 10px;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        #piece-square .shape-box { background-color: #ffb74d; } /* Naranja */
+        #piece-circle .shape-box { background-color: #f06292; border-radius: 50%; } /* Rosa */
+        #piece-triangle .shape-box { background-color: #81c784; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); border-radius: 0; } /* Verde */
+
+
+        /* --- Mensaje y Controles --- */
+        #message {
+            margin-top: 15px;
+            font-size: 1.3em;
+            font-weight: bold;
+            min-height: 30px;
+        }
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        .controls button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+            color: white;
+        }
+        #reset-btn { background: var(--error); }
+        #reset-btn:hover { background: #d32f2f; }
+        #back-btn { background: #64b5f6; }
+        #back-btn:hover { background: #42a5f5; }
+    </style>
+</head>
+<body>
+
+    <h1>🧠 Put together the puzzle</h1>
+
+    <div class="game-area">
+        <p>Listen to the instructions in the audio ⬇️.</p>
+        
+        <div class="puzzle-board">
+            <div id="slot-square" class="shape-slot" data-shape="square"></div>
+            <div id="slot-circle" class="shape-slot" data-shape="circle"></div>
+            <div id="slot-triangle" class="shape-slot" data-shape="triangle"></div>
+        </div>
+
+        <div id="message"></div>
+
+        <div class="pieces-container">
+            <div id="piece-square" class="piece" draggable="true" data-shape="square"><div class="shape-box"></div></div>
+            <div id="piece-circle" class="piece" draggable="true" data-shape="circle"><div class="shape-box"></div></div>
+            <div id="piece-triangle" class="piece" draggable="true" data-shape="triangle"><div class="shape-box"></div></div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="reset-btn">Restart Game</button>
+        <button id="back-btn" onclick="window.location.href='actividades.html'">Back</button>
+    </div>
+
+    <script>
+        const pieces = document.querySelectorAll('.piece');
+        const slots = document.querySelectorAll('.shape-slot');
+        const messageDiv = document.getElementById('message');
+        const totalShapes = slots.length;
+        let shapesMatched = 0;
+
+        messageDiv.textContent = `They are missing ${totalShapes} shapes to place.`;
+
+        // --- Eventos de Drag & Drop para MOUSE ---
+
+        pieces.forEach(piece => {
+            piece.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', e.target.id);
+                e.target.classList.add('dragging');
+            });
+
+            piece.addEventListener('dragend', (e) => {
+                e.target.classList.remove('dragging');
+            });
+        });
+
+        slots.forEach(slot => {
+            slot.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                slot.classList.add('drag-over');
+            });
+
+            slot.addEventListener('dragleave', (e) => {
+                slot.classList.remove('drag-over');
+            });
+
+            slot.addEventListener('drop', (e) => {
+                e.preventDefault();
+                slot.classList.remove('drag-over');
+                
+                const pieceId = e.dataTransfer.getData('text/plain');
+                const draggedPiece = document.getElementById(pieceId);
+                const pieceShape = draggedPiece.dataset.shape;
+                const slotShape = slot.dataset.shape;
+
+                if (pieceShape === slotShape) {
+                    // Correcto
+                    shapesMatched++;
+                    
+                    // Mover la pieza al slot y deshabilitarla
+                    slot.appendChild(draggedPiece);
+                    draggedPiece.draggable = false;
+                    draggedPiece.style.cursor = 'default';
+                    draggedPiece.style.transform = 'scale(0.9)'; // Se "asienta"
+                    
+                    // Remover el borde punteado y cambiar a un borde de éxito
+                    slot.style.border = '4px solid var(--success)';
+                    
+                    if (shapesMatched === totalShapes) {
+                        messageDiv.textContent = "🥳 You did it! Complete puzzle.🏆";
+                        messageDiv.style.color = 'var(--success)';
+                    } else {
+                        messageDiv.textContent = `Correct! They are missing ${totalShapes - shapesMatched} shapes.`;
+                        messageDiv.style.color = 'var(--text)';
+                    }
+
+                } else {
+                    // Incorrecto
+                    messageDiv.textContent = "❌ That way doesn't go there! Try again.";
+                    messageDiv.style.color = 'var(--error)';
+                }
+            });
+        });
+        
+        // --- Eventos para BOTONES ---
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            window.location.reload(); 
+        });
+    </script>
+     <audio controls>
+  <source src="Sonidos/Shape (online-audio-converter.com).mp3" type="audio/mpeg">
+  Tu navegador no soporta el elemento de audio.
+</audio>
+</body>
+</html>

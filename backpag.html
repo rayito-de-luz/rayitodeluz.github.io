@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>La Mochila — Pequeños en Acción</title>
+    <style>
+        :root {
+            --bg1: #fce4ec; --bg2: #e3f2fd; 
+            --text: #4a3b4f;
+            --mochila-bg: #81c784; /* Verde claro */
+            --mochila-sombra: #689f38; /* Verde oscuro */
+            --success: #4caf50;
+            --error: #f44336;
+        }
+        body {
+            font-family: "Comic Sans MS", Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg1), var(--bg2));
+            padding: 20px;
+        }
+        h1 { color: var(--text); margin-bottom: 20px; text-align: center; }
+
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        /* --- Estilo de la Mochila (Área de destino) --- */
+        #backpack-target {
+            background-color: var(--mochila-bg);
+            border: 8px solid var(--mochila-sombra);
+            border-radius: 20px;
+            width: 200px;
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            position: relative;
+            z-index: 10;
+        }
+        #backpack-target::before {
+            content: '🎒 BACKPACK';
+            position: absolute;
+            top: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px var(--mochila-sombra);
+        }
+        #backpack-target.drag-over {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px 5px #ffeb3b; /* Amarillo brillante al arrastrar */
+        }
+        .item-in-backpack {
+            font-size: 2em;
+            opacity: 0.5;
+            margin: 5px;
+        }
+
+        /* --- Estilo de los Items --- */
+        .item-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            width: 100%;
+        }
+        .item {
+            font-size: 40px;
+            padding: 15px;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+            cursor: grab;
+            transition: transform 0.1s, opacity 0.3s;
+            user-select: none;
+        }
+        .item:hover { transform: translateY(-3px); }
+        .item:active { cursor: grabbing; }
+        .item.dragging { opacity: 0.4; }
+
+        /* --- Controles y Mensajes --- */
+        #message {
+            margin-top: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+            min-height: 30px;
+        }
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        .controls button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+            color: white;
+        }
+        #reset-btn { background: #ff7043; } 
+        #reset-btn:hover { background: #e64a19; }
+        #back-btn { background: #64b5f6; }
+        #back-btn:hover { background: #42a5f5; }
+
+        @media (max-width: 600px) {
+            .item { font-size: 30px; padding: 10px; }
+            #backpack-target { width: 150px; height: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>What do we carry in our backpack? Listen to the audio and follow the instructions.</h1>
+
+    <div class="game-area">
+        <div id="backpack-target">
+            </div>
+
+        <div id="message"></div>
+
+        <div class="item-list">
+            <div class="item" data-correct="true">✏️</div> <div class="item" data-correct="true">📚</div> <div class="item" data-correct="false">🎮</div> <div class="item" data-correct="true">🍎</div> <div class="item" data-correct="true">📏</div> <div class="item" data-correct="false">🧸</div> <div class="item" data-correct="true">💧</div> <div class="item" data-correct="false">🔑</div> </div>
+    </div>
+
+    <div class="controls">
+        <button id="reset-btn">Restart Game</button>
+        <button id="back-btn" onclick="window.location.href='actividades.html'">Back</button>
+    </div>
+
+    <script>
+        const items = document.querySelectorAll('.item');
+        const backpackTarget = document.getElementById('backpack-target');
+        const messageDiv = document.getElementById('message');
+        const resetBtn = document.getElementById('reset-btn');
+
+        let correctItemsInBackpack = 0;
+        const totalCorrectItems = document.querySelectorAll('.item[data-correct="true"]').length;
+
+        // --- Funciones de Drag and Drop (Arrastrar y Soltar) ---
+
+        // 1. Empezar a arrastrar
+        items.forEach(item => {
+            item.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', e.target.outerHTML);
+                e.target.classList.add('dragging');
+                
+                // Pasa un indicador de si es correcto para verificación
+                e.dataTransfer.setData('text/correct', e.target.dataset.correct);
+            });
+
+            item.addEventListener('dragend', (e) => {
+                e.target.classList.remove('dragging');
+            });
+        });
+
+        // 2. Sobrevolar el destino
+        backpackTarget.addEventListener('dragover', (e) => {
+            e.preventDefault(); // Permite que el elemento sea soltable
+            backpackTarget.classList.add('drag-over');
+        });
+
+        // 3. Salir del destino
+        backpackTarget.addEventListener('dragleave', () => {
+            backpackTarget.classList.remove('drag-over');
+        });
+
+        // 4. Soltar en el destino
+        backpackTarget.addEventListener('drop', (e) => {
+            e.preventDefault();
+            backpackTarget.classList.remove('drag-over');
+            
+            // Recuperar la data
+            const isCorrect = e.dataTransfer.getData('text/correct') === 'true';
+            const itemHTML = e.dataTransfer.getData('text/plain');
+            
+            // Encontrar el item original que fue arrastrado
+            const draggedItem = document.querySelector('.dragging');
+
+            if (draggedItem && isCorrect) {
+                // Es correcto: añadir a la mochila y actualizar contador
+                correctItemsInBackpack++;
+                messageDiv.textContent = `Correct! you carry ${correctItemsInBackpack} of ${totalCorrectItems} things.`;
+                messageDiv.style.color = 'var(--success)';
+
+                // Crear un duplicado simple para la visualización dentro de la mochila
+                const emoji = draggedItem.textContent.trim();
+                const itemDisplay = document.createElement('div');
+                itemDisplay.className = 'item-in-backpack';
+                itemDisplay.textContent = emoji;
+                backpackTarget.appendChild(itemDisplay);
+
+                // Eliminar el item original de la lista
+                draggedItem.remove();
+
+                // Revisar si terminó el juego
+                if (correctItemsInBackpack === totalCorrectItems) {
+                    messageDiv.textContent = "🥳 Backpack ready! You are a champion.  🏆";
+                    messageDiv.style.fontSize = '1.8em';
+                }
+                
+            } else if (draggedItem && !isCorrect) {
+                // Es incorrecto
+                messageDiv.textContent = '❌ ¡Oops! That does not go in the backpack. Try again.';
+                messageDiv.style.color = 'var(--error)';
+                draggedItem.classList.remove('dragging'); // Quitar el efecto de arrastre si no se movió
+            }
+        });
+
+        // --- Lógica para dispositivos Táctiles (Simulación de arrastrar) ---
+        let currentDragItem = null;
+
+        items.forEach(item => {
+            item.setAttribute('draggable', true); // Asegurar que sea arrastrable en móviles si el navegador lo soporta
+
+            item.addEventListener('touchstart', (e) => {
+                e.preventDefault(); // Previene scroll
+                currentDragItem = e.currentTarget;
+                currentDragItem.classList.add('dragging');
+                messageDiv.textContent = `Arrastra el ${currentDragItem.textContent.trim()} a la mochila.`;
+                messageDiv.style.color = 'var(--text)';
+            }, { passive: false });
+
+            item.addEventListener('touchmove', (e) => {
+                if (currentDragItem) {
+                    const touch = e.touches[0];
+                    // Mueve el elemento visualmente (simulación de arrastre)
+                    currentDragItem.style.position = 'absolute';
+                    currentDragItem.style.zIndex = 1000;
+                    currentDragItem.style.left = `${touch.clientX - currentDragItem.offsetWidth / 2}px`;
+                    currentDragItem.style.top = `${touch.clientY - currentDragItem.offsetHeight / 2}px`;
+
+                    // Comprueba si está sobre el destino
+                    const rect = backpackTarget.getBoundingClientRect();
+                    const isInTarget = touch.clientX > rect.left && touch.clientX < rect.right &&
+                                       touch.clientY > rect.top && touch.clientY < rect.bottom;
+                    
+                    if (isInTarget) {
+                        backpackTarget.classList.add('drag-over');
+                    } else {
+                        backpackTarget.classList.remove('drag-over');
+                    }
+                }
+            }, { passive: false });
+
+            item.addEventListener('touchend', (e) => {
+                if (!currentDragItem) return;
+
+                const touch = e.changedTouches[0];
+                const rect = backpackTarget.getBoundingClientRect();
+                const isInTarget = touch.clientX > rect.left && touch.clientX < rect.right &&
+                                   touch.clientY > rect.top && touch.clientY < rect.bottom;
+
+                const isCorrect = currentDragItem.dataset.correct === 'true';
+
+                if (isInTarget && isCorrect) {
+                    // Lógica de Soltar (Drop) para el modo táctil
+                    correctItemsInBackpack++;
+                    messageDiv.textContent = `Correct! you carry ${correctItemsInBackpack} of ${totalCorrectItems} things.`;
+                    messageDiv.style.color = 'var(--success)';
+
+                    const emoji = currentDragItem.textContent.trim();
+                    const itemDisplay = document.createElement('div');
+                    itemDisplay.className = 'item-in-backpack';
+                    itemDisplay.textContent = emoji;
+                    backpackTarget.appendChild(itemDisplay);
+
+                    currentDragItem.remove();
+
+                    if (correctItemsInBackpack === totalCorrectItems) {
+                        messageDiv.textContent = "🥳 Backpack ready! You are a champion. 🏆";
+                        messageDiv.style.fontSize = '1.8em';
+                    }
+                } else if (isInTarget && !isCorrect) {
+                    // Es incorrecto en móvil
+                    messageDiv.textContent = '❌ ¡Oops! That does not go in the backpack. Try again.';
+                    messageDiv.style.color = 'var(--error)';
+                    // Devolver el elemento a su posición original (quitando estilos)
+                    currentDragItem.style.position = 'static'; 
+                    currentDragItem.style.zIndex = 'auto';
+                }
+                
+                // Resetear estado
+                currentDragItem.classList.remove('dragging');
+                backpackTarget.classList.remove('drag-over');
+                currentDragItem = null;
+            });
+        });
+
+        // --- Control de Reinicio ---
+        resetBtn.addEventListener('click', () => {
+            window.location.reload(); // La forma más simple de reiniciar el juego
+        });
+    </script>
+     <audio controls>
+  <source src="Sonidos/BACKPACK (online-audio-converter.com).mp3" type="audio/mpeg">
+  Tu navegador no soporta el elemento de audio.
+</audio>
+</body>
+</html>

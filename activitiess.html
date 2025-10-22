@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <title>Actividades — Pequeños en Acción</title>
+  <style>
+    :root {
+      --bg1: #fce4ec; --bg2: #e3f2fd05; --bg3: #fff8e1;
+      --card: #FFFFFF; --shadow: rgba(0, 0, 0, 0.1);
+      --text: #4a3b4f; --accent: #81c784; --nav-bg: rgba(255, 255, 255, 0.7);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Comic Sans MS", "Poppins", Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      color: var(--text);
+      text-align: center;
+      padding-top: 100px; /* Espacio para el header fijo */
+    }
+    .header {
+      width: 100%;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      padding: 10px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px var(--shadow);
+    }
+    .header .brand { display: flex; align-items: center; gap: 15px; }
+    .header .brand .logo { font-size: 24px; font-weight: bold; }
+    .header .brand .subtitle { font-size: 16px; font-style: italic; }
+    .header .nav a {
+      text-decoration: none; color: var(--text);
+      padding: 8px 15px; border-radius: 8px;
+      background: #fff; border: 1px solid var(--accent);
+      margin-left: 10px; transition: background 0.3s, color 0.3s;
+    }
+    .header .nav a:hover { background: var(--accent); color: #fff; }
+
+    main { padding: 20px; }
+
+    .hero {
+      background: rgba(255, 255, 255, 0.8);
+      padding: 40px 20px;
+      border-radius: 20px;
+      margin: 20px auto;
+      max-width: 800px;
+      box-shadow: 0 4px 15px var(--shadow);
+    }
+    .hero h1 { font-size: 36px; margin-bottom: 10px; }
+    .hero p { font-size: 20px; }
+
+    .content-section { margin-top: 40px; }
+    .content-section h2 {
+      font-size: 28px;
+      margin-bottom: 25px;
+      display: inline-block;
+      border-bottom: 4px solid var(--accent);
+      padding-bottom: 5px;
+    }
+    .activities-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    .activity-card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 15px;
+      width: 150px;
+      box-shadow: 0 6px 15px var(--shadow);
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .activity-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    }
+    .activity-card span { font-size: 18px; font-weight: bold; }
+    
+    .footer {
+      margin-top: 60px;
+      padding: 20px;
+      background: var(--nav-bg);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .footer .info-text { text-align: left; }
+    .footer .age-box {
+      background: var(--accent);
+      color: white;
+      padding: 20px 30px;
+      border-radius: 15px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <a class="subtitle" href="index.html">VOLVER</a>
+    <div class="brand">
+      <div class="logo">PEQUEÑOS EN ACCIÓN</div>
+      <div class="subtitle">Rayito de luz</div>
+    </div>
+    <nav class="nav">
+      <a href='https://www.youtube.com/watch?v=d6MtEBnWYm0'>Saber Más</a>
+      <a href="https://www.instagram.com/rayito_de.luz2025?igsh=eWU1MXIyMzY4OGh5&utm_source=qr">Contacto</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>¡HOLA!</h1>
+      <p>Bienvenido al salón de clases Interactivo</p>
+    </section>
+
+    <section class="content-section">
+      <h2>CONTENIDO PRINCIPAL</h2>
+      <div class="activities-grid">
+       <button class="activity-card" onclick="window.location.href='pizarrron.html'">
+<span>ACTIVIDAD 1<br>PIZARRÓN</span>
+       </button>
+   <button class="activity-card" onclick="window.location.href='libreta.html'">
+<span>ACTIVIDAD 2<br>LIBRETA</span>
+   </button>
+        <button class="activity-card" onclick="window.location.href='mochila.html'">
+<span>ACTIVIDAD 3<br>MOCHILA</span>
+        </button>
+        <button class="activity-card" onclick="window.location.href='profesores.html'">
+<span>ACTIVIDAD 4<br>PROFESORES</span>
+        </button>
+        <button class="activity-card" onclick="window.location.href='colorea.html'">
+<span>ACTIVIDAD 5<br>COLOREA</span>
+        </button>
+        <button class="activity-card" onclick="window.location.href='recorta.html'">
+<span>ACTIVIDAD 6<br>RECORTA</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="info-text">
+      <p>Material didáctico interactivo.</p>
+      <p>&copy; 2025 Pequeños en Acción</p>
+    </div>
+    <div class="age-box">
+      4-6 AÑOS
+    </div>
+  </footer>
+
+</body>
+</html>

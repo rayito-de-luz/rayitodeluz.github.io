@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nuestros Profesores — Pequeños en Acción</title>
+    <style>
+        :root {
+            --bg1: #fce4ec; --bg2: #e3f2fd; 
+            --text: #4a3b4f;
+            --card-bg: #ffe0b2; /* Naranja claro para las tarjetas */
+            --accent: #ff9800; /* Naranja para el acento */
+            --shadow: rgba(0, 0, 0, 0.15);
+        }
+        body {
+            font-family: "Comic Sans MS", Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg1), var(--bg2));
+            padding: 20px;
+        }
+        h1 { color: var(--text); margin-bottom: 30px; text-align: center; }
+
+        .teachers-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            max-width: 1000px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .teacher-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 8px 20px var(--shadow);
+            width: 280px;
+            text-align: center;
+            padding-bottom: 15px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            overflow: hidden;
+        }
+        .teacher-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .teacher-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .teacher-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--text);
+            padding: 10px 0 5px;
+        }
+
+        .teacher-role {
+            font-style: italic;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        /* Área de detalle oculta que se muestra al hacer clic */
+        .teacher-details {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out, opacity 0.5s ease;
+            padding: 0 15px;
+            color: var(--text);
+            text-align: left;
+        }
+        .teacher-card.active .teacher-details {
+            max-height: 500px; /* Suficiente espacio para que la transición funcione */
+            opacity: 1;
+            padding: 15px;
+        }
+        
+        .teacher-details p {
+            margin-bottom: 10px;
+        }
+        .teacher-details strong {
+            color: var(--accent);
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        .controls button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+            color: white;
+        }
+        #back-btn { background: #64b5f6; }
+        #back-btn:hover { background: #42a5f5; }
+    </style>
+</head>
+<body>
+
+    <h1>⭐ Mira a estros profes y lee su profeción. Reproduce el audio, para escuchar sus voces ! </h1>
+
+    <div class="teachers-grid">
+        
+        <div class="teacher-card" onclick="toggleDetails(this)">
+            <img src="img/profesor1.jpg" alt="Foto de la Maestra Laura" class="teacher-image">
+            <div class="teacher-name">Maestro Pedro</div>
+            <div class="teacher-role">Educación Preescolar</div>
+            <div class="teacher-details">
+                <p><strong>Experiencia:</strong> 10 años en enseñanza temprana.</p>
+                <p><strong>Clases:</strong> Desarrollo de Lenguaje y Matemáticas.</p>
+                <p><strong>Mi Frase:</strong> "Aprender es la aventura más grande de todas."</p>
+            </div>
+        </div>
+
+        <div class="teacher-card" onclick="toggleDetails(this)">
+            <img src="img/profesor2.jpg" alt="Foto del Profesor Juan" class="teacher-image">
+            <div class="teacher-name">Profesora Laura</div>
+            <div class="teacher-role">Educación Física y Arte</div>
+            <div class="teacher-details">
+                <p><strong>Experiencia:</strong> 5 años en desarrollo motriz.</p>
+                <p><strong>Clases:</strong> Deportes, Juegos y Dibujo.</p>
+                <p><strong>Mi Frase:</strong> "El movimiento es el primer lenguaje del niño."</p>
+            </div>
+        </div>
+        
+        <div class="teacher-card" onclick="toggleDetails(this)">
+            <img src="img/profesor3.jpg" alt="Foto de la Maestra Sofía" class="teacher-image">
+            <div class="teacher-name">Maestro Carlos</div>
+            <div class="teacher-role">Asistente Bilingüe</div>
+            <div class="teacher-details">
+                <p><strong>Experiencia:</strong> 3 años ayudando en clases de inglés.</p>
+                <p><strong>Clases:</strong> Inglés Básico y Música.</p>
+                <p><strong>Mi Frase:</strong> "Abre tu mente a nuevos idiomas y mundos."</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="controls">
+        <button id="back-btn" onclick="window.location.href='activitiess.html'">Volver</button>
+    </div>
+
+    <script>
+        function toggleDetails(card) {
+            // Cierra todos los detalles primero
+            document.querySelectorAll('.teacher-card').forEach(c => {
+                if (c !== card) {
+                    c.classList.remove('active');
+                }
+            });
+
+            // Alterna la clase 'active' para el tarjeta clicada
+            card.classList.toggle('active');
+        }
+    </script>
+     <audio controls>
+  <source src="Sonidos/pedro_FgovjKXF.mp3" type="audio/mpeg">
+  Tu navegador no soporta el elemento de audio.
+</audio>
+</body>
+</html>

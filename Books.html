@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Libreta Interactiva — Pequeños en Acción</title>
+    <style>
+        :root {
+            --bg1: #fce4ec; --bg2: #e3f2fd; 
+            --text: #4a3b4f;
+            --papel: #fffde7; /* Color crema para simular papel */
+            --linea: #b3e5fc; /* Azul claro para las líneas */
+            --margen: #ffcdd2; /* Rojo claro para el margen */
+        }
+        body {
+            font-family: "Comic Sans MS", Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg1), var(--bg2));
+            padding: 20px;
+        }
+        h1 { color: var(--text); margin-bottom: 20px; text-align: center; }
+
+        .notebook-container {
+            width: 90%;
+            max-width: 700px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        /* Estilo para simular la página de una libreta */
+        #notebook-page {
+            width: 100%;
+            height: 400px;
+            padding: 15px 20px 15px 50px; /* Más padding a la izquierda para el margen */
+            font-size: 20px;
+            line-height: 1.8; /* Espaciado entre líneas */
+            color: var(--text);
+            background-color: var(--papel);
+            border: none;
+            resize: none;
+            outline: none;
+            
+            /* Creación de líneas horizontales con gradientes */
+            background-image: 
+                linear-gradient(to right, var(--margen) 2px, transparent 2px), /* Margen vertical */
+                linear-gradient(to bottom, transparent 38px, var(--linea) 39px, var(--linea) 40px, transparent 41px); /* Líneas horizontales */
+            
+            background-repeat: repeat-y, repeat-y;
+            background-size: 30px 100%, 100% 40px; /* Ancho del margen y altura de las líneas */
+            background-position: 25px 0, 0 0; /* Posición del margen y de la primera línea */
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        .controls button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+            color: white;
+        }
+        #clear-btn { background: #ffb74d; } /* Naranja */
+        #clear-btn:hover { background: #ff9800; }
+        #back-btn { background: #64b5f6; } /* Azul */
+        #back-btn:hover { background: #42a5f5; }
+    </style>
+</head>
+<body>
+
+    <h1>📝 My Magic Notebook. It's time for a story ⬇️</h1>
+    
+    <div class="notebook-container">
+        <textarea id="notebook-page" placeholder="Listen to the story, and write here what you understood..."></textarea>
+    </div>
+
+    <div class="controls">
+        <button id="clear-btn">Clean everything</button>
+        <button id="back-btn" onclick="window.location.href='actividades.html'">Back</button>
+    </div>
+
+    <script>
+        const clearBtn = document.getElementById('clear-btn');
+        const notebookPage = document.getElementById('notebook-page');
+
+        // Función para borrar todo el contenido
+        clearBtn.addEventListener('click', () => {
+            notebookPage.value = '';
+            notebookPage.focus(); // Devuelve el foco para que pueda seguir escribiendo
+        });
+
+        // Guardar automáticamente el texto cada vez que se escribe
+        notebookPage.addEventListener('input', () => {
+            localStorage.setItem('notebookText', notebookPage.value);
+        });
+    </script>
+ <audio controls>
+  <source src="Sonidos/Cuentos en inglés para niños con Greenman and The Magic Forest_ Nivel Starter, U3 – The Big Monster [V252oko5GwM].mp3" type="audio/mpeg">
+  Tu navegador no soporta el elemento de audio.
+</audio>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Colorea — Pequeños en Acción</title>
+    <style>
+        :root {
+            --bg1: #fce4ec; --bg2: #e3f2fd; 
+            --text: #4a3b4f;
+            --chalk: #81c784; /* Color similar al pizarrón */
+            --paper-bg: #fff;
+            --shadow: rgba(0, 0, 0, 0.15);
+        }
+        body {
+            font-family: "Comic Sans MS", Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg1), var(--bg2));
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        h1 { color: var(--text); margin-bottom: 20px; text-align: center; }
+
+        .coloring-container {
+            border: 10px solid var(--chalk);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px var(--shadow);
+            background-color: var(--paper-bg);
+            padding: 10px;
+            max-width: 90vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #coloring-canvas {
+            display: block;
+            background-color: var(--paper-bg);
+            cursor: crosshair;
+            touch-action: none;
+            border-radius: 5px;
+            border: 1px dashed #ccc; /* Un borde sutil para el área de dibujo */
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px; /* Reducimos el gap para más elementos */
+            align-items: center;
+        }
+        .controls button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+            color: white;
+            min-width: 70px; /* Para que los botones de texto tengan un ancho mínimo */
+        }
+        #clear-btn { background: #ff7043; }
+        #clear-btn:hover { background: #e64a19; }
+        #back-btn { background: #64b5f6; }
+        #back-btn:hover { background: #42a5f5; }
+
+        /* Paleta de colores */
+        .color-palette {
+            display: flex;
+            gap: 8px;
+            margin-right: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .color-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #ccc;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .color-box:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+        }
+        .color-box.active {
+            border: 3px solid var(--chalk);
+            transform: scale(1.2);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Input de color personalizado */
+        #custom-color-input {
+            width: 35px;
+            height: 35px;
+            padding: 0;
+            border: none;
+            background: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🌈 ¡Es hora de colorear, reproduce la cación, y deja volar tu imaginación!</h1>
+    
+    <div class="coloring-container">
+        <canvas id="coloring-canvas"></canvas>
+    </div>
+
+    <div class="controls">
+        <div class="color-palette">
+            <div class="color-box active" style="background-color: black;" data-color="black"></div>
+            <div class="color-box" style="background-color: red;" data-color="red"></div>
+            <div class="color-box" style="background-color: blue;" data-color="blue"></div>
+            <div class="color-box" style="background-color: green;" data-color="green"></div>
+            <div class="color-box" style="background-color: yellow;" data-color="yellow"></div>
+            <div class="color-box" style="background-color: purple;" data-color="purple"></div>
+            <input type="color" id="custom-color-input" value="#FF0000">
+        </div>
+
+        <label for="size-input">Grosor:</label>
+        <input type="range" id="size-input" min="2" max="30" value="10">
+        
+        <button id="clear-btn">Borrar Todo</button>
+        <button id="back-btn" onclick="window.location.href='activitiess.html'">Volver</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('coloring-canvas');
+        const ctx = canvas.getContext('2d');
+        const clearBtn = document.getElementById('clear-btn');
+        const colorPalette = document.querySelector('.color-palette');
+        const customColorInput = document.getElementById('custom-color-input');
+        const sizeInput = document.getElementById('size-input');
+
+        // Ajustar el tamaño del canvas al cargar y redimensionar
+        function resizeCanvas() {
+            const container = document.querySelector('.coloring-container');
+            const width = Math.min(container.clientWidth - 20, 700); // Max 700px ancho
+            const height = width * 0.7; // Proporción ligeramente más ancha
+            canvas.width = width;
+            canvas.height = height;
+            // Si quieres que el dibujo persista al redimensionar, necesitarías guardar el estado del lienzo
+            // Por ahora, simplemente se limpia al cambiar tamaño para evitar problemas
+            ctx.clearRect(0, 0, canvas.width, canvas.height); 
+        }
+
+        window.addEventListener('load', resizeCanvas);
+        window.addEventListener('resize', resizeCanvas);
+
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let currentColor = 'black';
+        let currentSize = 10;
+
+        // Configuración inicial del contexto
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = currentSize;
+        ctx.strokeStyle = currentColor;
+
+        // --- Funciones de Dibujo ---
+        function getCoords(e) {
+            let clientX, clientY;
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const coords = getCoords(e);
+            [lastX, lastY] = [coords.x, coords.y];
+            e.preventDefault(); // Previene scroll en móviles
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+
+            const coords = getCoords(e);
+            
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(coords.x, coords.y);
+            ctx.strokeStyle = currentColor;
+            ctx.lineWidth = currentSize;
+            ctx.stroke();
+
+            [lastX, lastY] = [coords.x, coords.y];
+            e.preventDefault();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        // --- Event Listeners para Mouse ---
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        window.addEventListener('mouseup', stopDrawing);
+        window.addEventListener('mouseout', (e) => { // Si el mouse sale de la ventana, detener dibujo
+             if (e.target.nodeName === 'HTML') stopDrawing();
+        });
+
+
+        // --- Event Listeners para Touch ---
+        canvas.addEventListener('touchstart', startDrawing);
+        canvas.addEventListener('touchmove', draw, { passive: false });
+        window.addEventListener('touchend', stopDrawing);
+
+        // --- Controles de Colores ---
+        colorPalette.addEventListener('click', (e) => {
+            const selectedColorBox = e.target.closest('.color-box');
+            if (selectedColorBox) {
+                currentColor = selectedColorBox.dataset.color;
+                updateActiveColorBox(selectedColorBox);
+            }
+        });
+
+        customColorInput.addEventListener('input', (e) => {
+            currentColor = e.target.value;
+            updateActiveColorBox(null); // Desactivar otros si se elige un color personalizado
+        });
+
+        function updateActiveColorBox(selectedBox) {
+            document.querySelectorAll('.color-box').forEach(box => {
+                box.classList.remove('active');
+            });
+            if (selectedBox) {
+                selectedBox.classList.add('active');
+            }
+            // Asegurarse de que el input de color muestre el color actual
+            customColorInput.value = currentColor;
+        }
+
+        // --- Control de Grosor ---
+        sizeInput.addEventListener('input', (e) => {
+            currentSize = e.target.value;
+        });
+
+        // --- Botón Limpiar ---
+        clearBtn.addEventListener('click', () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+    </script>
+     <audio controls>
+  <source src="Sonidos/CHIPICHAPA.mp3" type="audio/mpeg">
+  Tu navegador no soporta el elemento de audio.
+</audio>
+</body>
+</html>
